@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FM-TMV-011 Rev.01 PM: Radio Communication System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --bg: #eef2f6;
+    --panel-bg: #ffffff;
+    --doc-blue: #dce6f1;
+    --font-doc: 'Calibri', 'Arial', 'Sarabun', sans-serif;
+    --font-ui: 'Sarabun', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    font-family: var(--font-ui);
+    color: #111827;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  .toolbar-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-badge {
+    background: #0f766e;
+    color: #fff;
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-toggle { background: #0284c7; color: #fff; }
+  .btn-pass { background: #0f766e; color: #fff; }
+  .btn-clear { background: #dc2626; color: #fff; }
+  .btn-pdf { background: #16a34a; color: #fff; }
+  .btn-word { background: #2563eb; color: #fff; }
+  .btn-save { background: #d97706; color: #fff; }
+
+  .workspace {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1620px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .form-panel {
+    width: 360px;
+    flex-shrink: 0;
+    background: var(--panel-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-top: 8px solid var(--primary);
+    padding: 18px;
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+
+  .form-panel.hidden { display: none; }
+
+  .form-panel h2 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    color: var(--primary);
+  }
+
+  .form-panel p.sub {
+    margin: 0 0 14px 0;
+    font-size: 12.5px;
+    color: #4b5563;
+  }
+
+  .form-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .form-section-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #0f172a;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+  }
+
+  .field-group { margin-bottom: 8px; }
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 3px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .input-ctrl {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    background: #fff;
+  }
+
+  .pages-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .a4-page {
+    width: 210mm;
+    height: 297mm;
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+    padding: 8mm 9mm 7mm 9mm;
+    font-family: var(--font-doc);
+    color: #000;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .doc-banner {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-bottom: 8px;
+  }
+
+  .doc-banner td {
+    border: 1px solid #000;
+    vertical-align: middle;
+    text-align: center;
+    height: 52px;
+  }
+
+  .banner-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    height: 100%;
+  }
+
+  .banner-logo img {
+    max-width: 100%;
+    max-height: 44px;
+    object-fit: contain;
+  }
+
+  .banner-title { font-size: 15.5px; font-weight: 400; color: #111; }
+  .banner-code { font-size: 17px; font-weight: 400; color: #111; }
+
+  .meta-box-wrap {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+
+  .meta-box {
+    width: 48%;
+    border-collapse: collapse;
+    font-size: 10.8px;
+  }
+
+  .meta-box td {
+    border: 1px solid #000;
+    padding: 3px 6px;
+    white-space: nowrap;
+  }
+
+  .meta-box tr:first-child td {
+    text-align: center;
+    font-weight: 700;
+    font-size: 11.2px;
+  }
+
+  .chk-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 10.2px;
+    margin-bottom: 10px;
+  }
+
+  .chk-table th, .chk-table td {
+    border: 1px solid #000;
+    padding: 2.5px 5px;
+    line-height: 1.25;
+    vertical-align: middle;
+  }
+
+  .sec-head td {
+    background: var(--doc-blue);
+    font-weight: 700;
+    text-align: center;
+    font-size: 10.8px;
+  }
+
+  .col-head th {
+    background: var(--doc-blue);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .sub-head td {
+    background: var(--doc-blue);
+    font-weight: 700;
+  }
+
+  .doc-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-doc);
+    font-size: 10.2px;
+    color: #000;
+    outline: none;
+    padding: 0 2px;
+  }
+
+  .doc-dotted-field {
+    display: inline-block;
+    border-bottom: 1px dotted #000;
+    vertical-align: baseline;
+  }
+
+  .doc-dotted-field input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-doc);
+    font-size: 10.5px;
+    color: #000;
+    outline: none;
+    padding: 0 2px;
+  }
+
+  .doc-input.center { text-align: center; }
+
+  .check-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #000;
+    cursor: pointer;
+    user-select: none;
+    font-size: 10px;
+    font-weight: 700;
+    background: #fff;
+    vertical-align: middle;
+  }
+
+  .comment-wrap {
+    margin-top: 8px;
+    margin-bottom: 14px;
+    font-size: 11px;
+  }
+
+.comment-lines {
+    width: 100%;
+    min-height: 76px;
+    border: none;
+    resize: none;
+    font-family: var(--font-doc);
+    font-size: 11px;
+    line-height: 19px;
+    color: #000;
+    outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='19'%3E%3Cline x1='0' y1='17.5' x2='2' y2='17.5' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-position: 0 0;
+    padding: 0;
+    margin-top: 2px;
+  }
+
+  .sign-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 10.5px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .sign-table th {
+    background: var(--doc-blue);
+    border: 1px solid #000;
+    padding: 3px 6px;
+    font-weight: 700;
+  }
+
+  .sign-table td {
+    border: 1px solid #000;
+    padding: 8px 6px 6px 6px;
+    vertical-align: middle;
+  }
+
+  .sign-name-in {
+    width: 118px;
+    border: none;
+    background: transparent;
+    font-family: var(--font-doc);
+    font-size: 10.2px;
+    text-align: center;
+    outline: none;
+  }
+
+  .sign-date-in {
+    width: 24px;
+    border: none;
+    background: transparent;
+    font-family: var(--font-doc);
+    font-size: 10.2px;
+    text-align: center;
+    outline: none;
+  }
+
+  .doc-footer {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 8.5px;
+    color: #4b5563;
+    padding-top: 4px;
+  }
+
+  @media screen and (max-width: 1220px) {
+    .workspace { flex-direction: column; align-items: center; padding: 10px 6px; }
+    .form-panel { width: 100%; max-width: 794px; position: static; max-height: none; }
+  }
+
+  @media screen and (max-width: 820px) {
+    .a4-page { zoom: 0.72; }
+  }
+
+  @media screen and (max-width: 600px) {
+    .toolbar-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .a4-page { zoom: 0.45; }
+  }
+
+  @page { size: A4 portrait; margin: 0; }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar, .form-panel, .no-print { display: none !important; }
+    .workspace { padding: 0; margin: 0; display: block; }
+    .pages-container { gap: 0; display: block; }
+    .a4-page {
+      zoom: 1 !important;
+      box-shadow: none;
+      margin: 0;
+      width: 210mm;
+      height: 297mm;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <div class="toolbar-title">
+    <span>FM-TMV-011 Rev.01</span>
+    <span class="toolbar-badge">Radio Communication System</span>
+  </div>
+  <div class="toolbar-actions">
+    <button class="btn btn-toggle" onclick="togglePanel()">📝 ซ่อน/แสดง ฟอร์ม</button>
+    <button class="btn btn-pass" onclick="markAllPass()">✔ ติ๊กผ่านทั้งหมด</button>
+    <button class="btn btn-clear" onclick="clearForm()">🗑️ ล้างข้อมูล</button>
+    <button class="btn btn-pdf" onclick="window.print()">🖨️ พิมพ์ / PDF</button>
+    <button class="btn btn-word" onclick="exportWord()">📄 ดาวน์โหลด Word</button>
+    <button class="btn btn-save" onclick="saveHtml()">💾 เซฟ HTML</button>
+  </div>
+</div>
+
+<div class="workspace">
+  <aside class="form-panel no-print" id="formPanel">
+    <h2>กรอกเช็กลิสต์ Radio PM</h2>
+    <p class="sub">ซิงก์กับหน้ากระดาษ 2 หน้า (FM-TMV-011 Rev.01) แบบเรียลไทม์</p>
+
+    <div class="form-section">
+      <div class="form-section-title">ข้อมูลหัวเอกสาร</div>
+      <div class="field-group">
+        <label>WO</label>
+        <input class="input-ctrl" id="in_wo" oninput="syncMeta()">
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Location / Station</label>
+          <input class="input-ctrl" id="in_loc" oninput="syncMeta()">
+        </div>
+        <div class="field-group">
+          <label>Date</label>
+          <input class="input-ctrl" id="in_date" placeholder="วว/ดด/ปป" oninput="syncMeta()">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>AC Voltage Check (220-240 VAC)</label>
+        <input class="input-ctrl" id="in_ac" placeholder="เช่น 230 V" oninput="syncAc()">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Comment</div>
+      <textarea class="input-ctrl" rows="3" id="in_comment" oninput="syncComment()"></textarea>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">ผู้ตรวจสอบ / ผู้รับรอง / ผู้อนุมัติ</div>
+      <div class="field-group">
+        <label>Checked by (TMCS-Technician)</label>
+        <input class="input-ctrl" id="in_chk_name" oninput="syncSign()">
+      </div>
+      <div class="field-group">
+        <label>Verified by (TMCS-Engineer)</label>
+        <input class="input-ctrl" id="in_ver_name" oninput="syncSign()">
+      </div>
+      <div class="field-group">
+        <label>Approved by (TMCS-Senior Engineer)</label>
+        <input class="input-ctrl" id="in_app_name" oninput="syncSign()">
+      </div>
+    </div>
+  </aside>
+
+  <main class="pages-container" id="docPrintArea">
+    <!-- ==================== PAGE 1 ==================== -->
+    <section class="a4-page" id="page1">
+      <div>
+        <table class="doc-banner">
+          <tr>
+            <td style="width:18%;">
+              <div class="banner-logo">
+                <img src="Screenshot%202026-12-19%20094752.png" onerror="this.onerror=null;this.src='bgsr81.png';" alt="BGSR81">
+              </div>
+            </td>
+            <td style="width:60%;" class="banner-title">Radio Communication System</td>
+            <td style="width:22%;" class="banner-code">TMV</td>
+          </tr>
+        </table>
+
+        <div class="meta-box-wrap">
+          <table class="meta-box">
+            <tr><td>PM : Radio Communication System</td></tr>
+            <tr><td>WO : <span class="doc-dotted-field" style="width:236px;"><input id="doc_wo" oninput="syncFromDoc()"></span></td></tr>
+            <tr><td>Location/Station : <span class="doc-dotted-field" style="width:186px;"><input id="doc_loc" oninput="syncFromDoc()"></span></td></tr>
+            <tr><td>Date : <span class="doc-dotted-field" style="width:222px;"><input id="doc_date" oninput="syncFromDoc()"></span></td></tr>
+            <tr><td>Interval : <span class="check-box" data-meta="monthly" onclick="toggleCheck(this)"></span> Monthly</td></tr>
+          </table>
+        </div>
+
+        <div id="sec1Container"></div>
+        <div id="sec2Container"></div>
+      </div>
+
+      <div class="doc-footer">FM-TMV-011 Rev.01 / Effective date: 06/08/26</div>
+    </section>
+
+    <!-- ==================== PAGE 2 ==================== -->
+    <section class="a4-page" id="page2">
+      <div>
+        <table class="doc-banner">
+          <tr>
+            <td style="width:18%;">
+              <div class="banner-logo">
+                <img src="Screenshot%202026-12-19%20094752.png" onerror="this.onerror=null;this.src='bgsr81.png';" alt="BGSR81">
+              </div>
+            </td>
+            <td style="width:60%;" class="banner-title">Radio Communication System</td>
+            <td style="width:22%;" class="banner-code">TMV</td>
+          </tr>
+        </table>
+
+        <div id="sec3Container"></div>
+
+        <div class="comment-wrap">
+          <div>Comment</div>
+          <textarea class="comment-lines" id="doc_comment" rows="4" oninput="syncFromDoc()"></textarea>
+        </div>
+
+        <table class="sign-table">
+          <tr>
+            <th>Checked by</th>
+            <th>Verified by</th>
+            <th>Approved by</th>
+          </tr>
+          <tr>
+            <td>
+              Sig. <span style="display:inline-block; border-bottom:1px dotted #000; width:126px;"><input class="sign-name-in" id="doc_chk_name" oninput="syncFromDoc()"></span><br>
+              (<span style="display:inline-block; border-bottom:1px dotted #000; width:114px;"></span>)<br>
+              Date. <input class="sign-date-in" id="chk_d">/<input class="sign-date-in" id="chk_m">/<input class="sign-date-in" id="chk_y">
+            </td>
+            <td>
+              Sig. <span style="display:inline-block; border-bottom:1px dotted #000; width:126px;"><input class="sign-name-in" id="doc_ver_name" oninput="syncFromDoc()"></span><br>
+              (<span style="display:inline-block; border-bottom:1px dotted #000; width:114px;"></span>)<br>
+              Date. <input class="sign-date-in" id="ver_d">/<input class="sign-date-in" id="ver_m">/<input class="sign-date-in" id="ver_y">
+            </td>
+            <td>
+              Sig. <span style="display:inline-block; border-bottom:1px dotted #000; width:126px;"><input class="sign-name-in" id="doc_app_name" oninput="syncFromDoc()"></span><br>
+              (<span style="display:inline-block; border-bottom:1px dotted #000; width:114px;"></span>)<br>
+              Date. <input class="sign-date-in" id="app_d">/<input class="sign-date-in" id="app_m">/<input class="sign-date-in" id="app_y">
+            </td>
+          </tr>
+          <tr>
+            <td>TMCS-Technician</td>
+            <td>TMCS-Engineer</td>
+            <td>TMCS-Senior Engineer</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="doc-footer">FM-TMV-011 Rev.01 / Effective date: 06/08/26</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    target: 'sec1Container',
+    title: '1.Building CCB',
+    subs: [
+      {
+        code: '1.1', name: 'Workstation & Hardware',
+        rows: [
+          ['1', 'Workstation Radio physical', 'Complete/No damage', 'M', ''],
+          ['2', 'Fixed Station Radio physical', 'Complete/No damage', 'M', ''],
+          ['3', 'Device Cleaning', 'Clean / No Dust', 'M', '']
+        ]
+      },
+      {
+        code: '1.2', name: 'Function Test',
+        rows: [
+          ['1', 'Ping Test to Server', 'Accessible (10.17.1.10)', 'M', ''],
+          ['2', 'Smart PTT Software Access', 'Program is working', 'M', ''],
+          ['3', 'PTT Test (TG1-TG4)', 'Clear signal / No noise', 'M', '']
+        ]
+      }
+    ]
+  },
+  {
+    target: 'sec2Container',
+    title: '2.TCB',
+    subs: [
+      {
+        code: '2.1', name: 'Physical & Power',
+        rows: [
+          ['1', 'Cabinet & Module physical', 'Complete/No damage', 'M', ''],
+          ['2', 'LED Status', 'Working', 'M', ''],
+          ['3', 'AC Voltage Check', 'Measure 220-240 V<sub>AC</sub>', 'M', '....... V', 'ac'],
+          ['4', 'Guy Tower', 'Complete/No damage', 'M', ''],
+          ['5', 'OB Light', 'Working', 'M', ''],
+          ['6', 'Cabinet Cleaning', 'Clean / No Dust', 'M', '']
+        ]
+      }
+    ]
+  },
+  {
+    target: 'sec3Container',
+    title: '3.Mobile Radio 25W / Fixed Station Radio',
+    subs: [
+      {
+        code: '', name: '',
+        rows: [
+          ['1', 'Physical check', 'Complete/No damage', 'M', ''],
+          ['2', 'LED Status', 'Working', 'M', ''],
+          ['3', 'PTT Test (TG1-TG4)', 'Clear signal / No noise', 'M', ''],
+          ['4', 'Programming check', 'Program is working', 'M', ''],
+          ['5', 'Cleaning', 'Clean / No dust', 'M', '']
+        ]
+      }
+    ]
+  }
+];
+
+function renderChecklist() {
+  SECTIONS.forEach((sec, sIdx) => {
+    const wrap = document.getElementById(sec.target);
+    let html = `<table class="chk-table">
+      <tr class="sec-head"><td colspan="7">${sec.title}</td></tr>
+      <tr class="col-head">
+        <th style="width:7%;">Item</th>
+        <th style="width:27%;">Description</th>
+        <th style="width:25%;">Standard</th>
+        <th style="width:9%;">Interval</th>
+        <th style="width:11%;">Result</th>
+        <th style="width:6%;">✔</th>
+        <th style="width:15%;">Remark</th>
+      </tr>`;
+    sec.subs.forEach((sub, subIdx) => {
+      if (sub.code) {
+        html += `<tr class="sub-head"><td style="text-align:center;">${sub.code}</td><td colspan="6">${sub.name}</td></tr>`;
+      }
+      sub.rows.forEach((r, rIdx) => {
+        const key = `s${sIdx}_u${subIdx}_r${rIdx}`;
+        const resField = r[5] === 'ac'
+          ? `<input class="doc-input center" id="ac_field" placeholder="${r[4]}" oninput="syncAcFromDoc()">`
+          : `<input class="doc-input center" data-key="${key}_res">`;
+        html += `<tr>
+          <td style="text-align:center;">${r[0]}</td>
+          <td>${r[1]}</td>
+          <td>${r[2]}</td>
+          <td style="text-align:center;">${r[3]}</td>
+          <td>${resField}</td>
+          <td style="text-align:center;"><span class="check-box" data-key="${key}_chk" onclick="toggleCheck(this)"></span></td>
+          <td><input class="doc-input" data-key="${key}_rem"></td>
+        </tr>`;
+      });
+    });
+    html += '</table>';
+    wrap.innerHTML = html;
+  });
+}
+
+function toggleCheck(el) {
+  el.textContent = el.textContent.trim() ? '' : '✓';
+}
+
+function markAllPass() {
+  document.querySelectorAll('#docPrintArea .chk-table .check-box').forEach(el => {
+    el.textContent = '✓';
+  });
+}
+
+function togglePanel() {
+  document.getElementById('formPanel').classList.toggle('hidden');
+}
+
+function syncMeta() {
+  doc_wo.value = in_wo.value;
+  doc_loc.value = in_loc.value;
+  doc_date.value = in_date.value;
+}
+
+function syncAc() {
+  const f = document.getElementById('ac_field');
+  if (f) f.value = in_ac.value;
+}
+
+function syncAcFromDoc() {
+  const f = document.getElementById('ac_field');
+  if (f) in_ac.value = f.value;
+}
+
+function syncComment() {
+  doc_comment.value = in_comment.value;
+}
+
+function syncSign() {
+  doc_chk_name.value = in_chk_name.value;
+  doc_ver_name.value = in_ver_name.value;
+  doc_app_name.value = in_app_name.value;
+}
+
+function syncFromDoc() {
+  in_wo.value = doc_wo.value;
+  in_loc.value = doc_loc.value;
+  in_date.value = doc_date.value;
+  in_comment.value = doc_comment.value;
+  in_chk_name.value = doc_chk_name.value;
+  in_ver_name.value = doc_ver_name.value;
+  in_app_name.value = doc_app_name.value;
+}
+
+function clearForm() {
+  if (!confirm('ล้างข้อมูลทั้งหมดใน FM-TMV-011 Rev.01 ใช่หรือไม่?')) return;
+  document.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
+  document.querySelectorAll('.check-box').forEach(el => { el.textContent = ''; });
+}
+
+function exportWord() {
+  const content = document.getElementById('docPrintArea').innerHTML;
+  const blob = new Blob([
+    `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'><style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px}</style></head><body>${content}</body></html>`
+  ], { type: 'application/msword' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FM-TMV-011_Rev01_Radio_PM.doc';
+  a.click();
+}
+
+function saveHtml() {
+  document.querySelectorAll('input').forEach(el => el.setAttribute('value', el.value));
+  document.querySelectorAll('textarea').forEach(el => { el.textContent = el.value; });
+  const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FM-TMV-011_Rev01_filled.html';
+  a.click();
+}
+
+renderChecklist();
+</script>
+</body>
+</html>
