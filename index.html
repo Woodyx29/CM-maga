@@ -704,9 +704,21 @@
 
   /* Print Styles (ตอนกด พิมพ์ / เซฟเป็น PDF) */
   @page {
-    size: A4 portrait;
-    margin: 8mm;
+  size: A4 portrait;
+  margin: 8mm; /* ปรับได้ตามความเหมาะสม */
+}
+
+@media print {
+  html, body {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
+  /* บังคับให้กล่องฟอร์มและตารางไม่ล้นขอบขวา */
   .report-container, .form-wrapper, table {
     width: 100% !important;
     max-width: 100% !important;
@@ -722,17 +734,13 @@
     font-size: 11px; /* ปรับลดเล็กน้อยถ้าข้อความยาว */
     padding: 4px 6px;
   }
-
+}
 
   @media print {
-  html, body {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
+    body { background: #fff; }
+    .toolbar, .form-panel, .photo-controls, .no-print {
+      display: none !important;
+    }
     #page1::before, #page2::before {
       display: none !important;
     }
